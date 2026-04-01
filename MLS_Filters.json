@@ -1,0 +1,30 @@
+{
+  "property_type": [
+    "Single Family Residential"
+  ],
+  "lot_size_min_sqft": 7500,
+  "adu_year_built_min": 2017,
+  "keywords": [
+    "ADU",
+    "guest house",
+    "detached unit",
+    "converted garage",
+    "large lot",
+    "corner lot",
+    "alley access",
+    "R2 zoning",
+    "SB9 eligible",
+    "in-law suite",
+    "granny flat",
+    "bonus dwelling"
+  ],
+  "exclude_keywords": [
+    "condo",
+    "HOA",
+    "PUD",
+    "age restricted"
+  ],
+  "max_dom": 45,
+  "price_max": 2800000,
+  "beds_min": 3
+}

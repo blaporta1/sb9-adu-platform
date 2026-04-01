@@ -1,0 +1,4 @@
+ZIP,City,Median SFR Price,Median Lot Size (sq ft),% Lots >8000 sq ft,ADU Permit Volume,SB9 Friendliness (1-10),Corner-Lot Density (%),Utility Separation Feasibility (1-10),Tech/Lifestyle Demand (1-10),Days on Market,Political Climate (1-10),Price-to-Rent Ratio,Final Score (1-10)
+95050,Santa Clara,"1,500,000",8500,65%,High,10,40%,9,10,21,9,18,9.6
+95126,San Jose,"1,450,000",8200,60%,High,9,35%,8,9,24,8,17,9.3
+94301,Palo Alto,"2,300,000",9000,70%,Medium,8,30%,7,10,18,9,20,9.1

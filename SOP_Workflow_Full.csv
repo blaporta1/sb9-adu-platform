@@ -1,0 +1,28 @@
+Phase,Months,Task,Deliverable,Owner
+Acquisition,1–2,Run ZIP scoring matrix,ZIP Score Report,Acquisitions
+Acquisition,1–2,Source deals — MLS + off-market,Lead List (50+ properties),Acquisitions
+Acquisition,1–2,Underwrite top 10% of leads,Underwriting Files,Acquisitions
+Acquisition,1–2,LOI submission on top 3 deals,Signed LOI,Acquisitions
+Acquisition,1–2,Open escrow,Escrow confirmation,Legal/Title
+Due Diligence,2–3,Order title report,Prelim Title Report,Legal/Title
+Due Diligence,2–3,Confirm SB9 eligibility with city planner,City confirmation email,Entitlements
+Due Diligence,2–3,Survey & parcel map feasibility review,Feasibility memo,Civil Engineer
+Due Diligence,2–3,Utility separation assessment,Utility assessment report,General Contractor
+Due Diligence,2–3,Confirm ADU permit status,ADU permit check,Entitlements
+Pre-Split,2–3,Hire licensed surveyor,Survey Report,Civil Engineer
+Pre-Split,2–3,Draft Tentative Parcel Map (TPM),Parcel Map Draft,Civil Engineer
+Pre-Split,2–3,Engage real estate attorney,Attorney engagement letter,Legal
+Pre-Split,2–3,Utility separation design,Engineering plans,General Contractor
+SB9 Entitlement,3–6,Submit Tentative Parcel Map to city,TPM submission receipt,Entitlements
+SB9 Entitlement,3–6,City review (60-day ministerial window),City approval letter,Entitlements
+SB9 Entitlement,3–6,Record Final Parcel Map,Recorded map / new APNs,Legal/Title
+SB9 Entitlement,3–6,Separate utilities,Utility sign-offs,General Contractor
+Construction,6–9,Pull building permits,Permit set,General Contractor
+Construction,6–9,ADU upgrades / renovation,Construction completion,General Contractor
+Construction,6–9,Garage conversion or addition,Certificate of Occupancy,General Contractor
+Construction,6–9,Landscaping / curb appeal,Landscaping complete,General Contractor
+Resale,10–12,Stage both units,Staging complete,Agent
+Resale,10–12,List Parcel A on MLS,Active listing — Parcel A,Agent
+Resale,10–12,List Parcel B on MLS,Active listing — Parcel B,Agent
+Resale,10–12,Accept offers and open escrow,Purchase agreements,Legal/Title
+Resale,10–12,Close escrow on both parcels,HUD-1 / proceeds wired,Legal/Title

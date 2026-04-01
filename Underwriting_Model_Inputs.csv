@@ -1,0 +1,2 @@
+Property Address,Purchase Price,Closing Costs,Lot Size (sq ft),Existing ADU (Y/N),Condition Score (1-10),Utility Config,Lot Split Feasible (Y/N),Utility Separation Cost,Survey Cost,Permit Fees,ADU Upgrade Cost,Garage Addition Cost,Landscaping Cost,Contingency (%),Expected SFR Resale A,Expected SFR Resale B,Agent Commission (%)
+123 Main St,"1,400,000","20,000",9000,Y,7,Shared,Y,"30,000","15,000","10,000","50,000","40,000","15,000",15%,"1,450,000","1,450,000",5%

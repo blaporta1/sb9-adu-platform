@@ -1,0 +1,68 @@
+{
+  "address": "123 Main St, Santa Clara, CA 95050",
+  "zip_score": {
+    "components": {
+      "median_price": 0.5882,
+      "median_lot_size": 0.5,
+      "large_lot_pct": 0.65,
+      "adu_permits": 1.0,
+      "sb9_friendliness": 1.0,
+      "corner_lot_density": 0.4,
+      "utility_feasibility": 0.8889,
+      "lifestyle_demand": 1.0,
+      "days_on_market": 0.8313,
+      "political_climate": 0.8889
+    },
+    "weighted_raw": 0.7731,
+    "final_score": 7.73,
+    "grade": "A"
+  },
+  "feasibility": {
+    "checks": {
+      "lot_size_min": true,
+      "split_parcel_viable": true,
+      "zoning_eligible": true,
+      "not_historic": true,
+      "not_fire_hazard": true,
+      "not_flood_zone": true,
+      "adequate_frontage": true,
+      "slope_ok": true,
+      "tenant_ok": true,
+      "owner_occupancy_history": true
+    },
+    "passed": 10,
+    "total": 10,
+    "blocking_issues": [],
+    "eligible": true,
+    "confidence": "100%"
+  },
+  "underwriting": {
+    "purchase_price": 1400000,
+    "closing_costs": 20000,
+    "hard_costs": 160000,
+    "contingency": 24000.0,
+    "carry_cost": 98000.0,
+    "commissions": 145000.0,
+    "total_basis": 1847000.0,
+    "gross_sale": 2900000,
+    "net_profit": 1053000.0,
+    "roi_pct": 57.01,
+    "irr_pct": 57.01,
+    "hold_months": 12,
+    "profit_per_door": 526500.0,
+    "equity_multiple": 1.57
+  },
+  "unit_capacity": {
+    "existing_units": 1,
+    "primary_adu": 1,
+    "jadu": 1,
+    "sb9_split_unit": 1,
+    "total_units": 4,
+    "max_adu_sqft": 1200,
+    "jadu_max_sqft": 500,
+    "doors": 4
+  },
+  "go_decision": true,
+  "decision_label": "GO",
+  "analyzed_at": "2026-03-31T21:19:33"
+}

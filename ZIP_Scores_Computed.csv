@@ -1,0 +1,4 @@
+zip,city,final_score,grade,comp_median_price,comp_median_lot_size,comp_large_lot_pct,comp_adu_permits,comp_sb9_friendliness,comp_corner_lot_density,comp_utility_feasibility,comp_lifestyle_demand,comp_days_on_market,comp_political_climate
+95050,Santa Clara,7.73,A,0.5882,0.5,0.65,1.0,1.0,0.4,0.8889,1.0,0.8313,0.8889
+95126,San Jose,7.17,B+,0.6176,0.4571,0.6,1.0,0.8889,0.35,0.7778,0.8889,0.7952,0.7778
+94301,Palo Alto,6.2,B,0.1176,0.5714,0.7,0.6,0.7778,0.3,0.6667,1.0,0.8675,0.8889
