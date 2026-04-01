@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Import Properties — SB9 ADU Platform</title>
+<style>
+  :root {
+    --navy: #0f172a; --blue: #1d4ed8; --blue-light: #eff6ff;
+    --green: #16a34a; --green-light: #f0fdf4;
+    --red: #dc2626; --red-light: #fef2f2;
+    --yellow: #d97706; --yellow-light: #fffbeb;
+    --gray-50: #f8fafc; --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0; --gray-400: #94a3b8;
+    --gray-600: #475569; --gray-700: #334155; --gray-900: #0f172a;
+    --radius: 12px; --shadow: 0 1px 4px rgba(0,0,0,.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+         background: var(--gray-50); color: var(--gray-700); min-height: 100vh; }
+
+  /* NAV */
+  nav { background: var(--navy); color: white; padding: 1rem 2rem;
+        display: flex; align-items: center; justify-content: space-between; }
+  nav a { color: white; text-decoration: none; font-size: 1.15rem; font-weight: 700; }
+  nav span { font-size: 0.75rem; opacity: 0.55; }
+
+  /* LAYOUT */
+  .page { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+  h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.25rem; }
+  .subtitle { color: var(--gray-600); font-size: 0.9rem; margin-bottom: 2rem; }
+
+  /* STEPS */
+  .steps { display: flex; gap: 0; margin-bottom: 2.5rem; }
+  .step { flex: 1; display: flex; align-items: center; gap: 0.5rem;
+          font-size: 0.8rem; font-weight: 600; color: var(--gray-400); }
+  .step.active { color: var(--blue); }
+  .step.done { color: var(--green); }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; border: 2px solid currentColor;
+              display: flex; align-items: center; justify-content: center; font-size: 0.7rem;
+              flex-shrink: 0; }
+  .step-line { flex: 1; height: 1px; background: var(--gray-200); margin: 0 0.5rem; }
+
+  /* DROP ZONE */
+  .drop-zone {
+    border: 2px dashed var(--gray-200); border-radius: var(--radius);
+    padding: 3rem 2rem; text-align: center; background: white;
+    cursor: pointer; transition: all .2s; position: relative;
+  }
+  .drop-zone:hover, .drop-zone.drag-over {
+    border-color: var(--blue); background: var(--blue-light);
+  }
+  .drop-zone input[type=file] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .drop-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+  .drop-zone h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .drop-zone p { font-size: 0.85rem; color: var(--gray-600); }
+  .drop-zone .btn-upload {
+    display: inline-block; background: var(--blue); color: white;
+    padding: 0.6rem 1.5rem; border-radius: 8px; font-weight: 600;
+    font-size: 0.875rem; margin-top: 1rem; pointer-events: none;
+  }
+
+  /* TEMPLATE */
+  .template-bar {
+    background: var(--yellow-light); border: 1px solid #fde68a;
+    border-radius: var(--radius); padding: 1rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;
+  }
+  .template-bar p { font-size: 0.875rem; }
+  .template-bar strong { color: var(--yellow); }
+  .btn { padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.875rem;
+         font-weight: 600; cursor: pointer; border: none; text-decoration: none;
+         display: inline-flex; align-items: center; gap: 0.4rem; transition: all .15s; }
+  .btn-primary { background: var(--blue); color: white; }
+  .btn-primary:hover { background: #1e40af; }
+  .btn-outline { background: white; color: var(--blue); border: 1.5px solid var(--blue); }
+  .btn-outline:hover { background: var(--blue-light); }
+  .btn-green { background: var(--green); color: white; }
+  .btn-green:hover { background: #15803d; }
+  .btn-sm { padding: 0.35rem 0.85rem; font-size: 0.8rem; }
+
+  /* PREVIEW TABLE */
+  #preview-section, #results-section { display: none; }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;
+  }
+  .section-header h2 { font-size: 1.15rem; font-weight: 700; }
+  .pill { display: inline-block; padding: 0.2rem 0.75rem; border-radius: 9999px;
+          font-size: 0.75rem; font-weight: 600; }
+  .pill-blue { background: var(--blue-light); color: var(--blue); }
+  .pill-green { background: var(--green-light); color: var(--green); }
+  .pill-red { background: var(--red-light); color: var(--red); }
+
+  .table-wrap { overflow-x: auto; border-radius: var(--radius);
+                border: 1px solid var(--gray-200); background: white;
+                box-shadow: var(--shadow); margin-bottom: 1.5rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 900px; }
+  thead th { background: var(--gray-100); padding: 0.65rem 0.85rem;
+             text-align: left; font-weight: 700; color: var(--gray-700);
+             border-bottom: 1px solid var(--gray-200); white-space: nowrap; }
+  tbody td { padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--gray-100);
+             vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--gray-50); }
+
+  .badge-go { background: var(--green-light); color: var(--green);
+               padding: 0.2rem 0.7rem; border-radius: 9999px; font-weight: 700; font-size: 0.75rem; }
+  .badge-nogo { background: var(--red-light); color: var(--red);
+                padding: 0.2rem 0.7rem; border-radius: 9999px; font-weight: 700; font-size: 0.75rem; }
+  .badge-elig { background: var(--green-light); color: var(--green);
+                padding: 0.15rem 0.6rem; border-radius: 9999px; font-size: 0.72rem; font-weight: 600; }
+  .badge-inelig { background: var(--red-light); color: var(--red);
+                  padding: 0.15rem 0.6rem; border-radius: 9999px; font-size: 0.72rem; font-weight: 600; }
+
+  .score-chip {
+    display: inline-block; padding: 0.15rem 0.6rem; border-radius: 6px;
+    font-weight: 700; font-size: 0.8rem;
+  }
+
+  /* SUMMARY CARDS */
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem; margin-bottom: 1.5rem;
+  }
+  .summary-card {
+    background: white; border: 1px solid var(--gray-200); border-radius: var(--radius);
+    padding: 1.25rem; text-align: center; box-shadow: var(--shadow);
+  }
+  .summary-card .num { font-size: 1.75rem; font-weight: 800; color: var(--navy); }
+  .summary-card .lbl { font-size: 0.72rem; color: var(--gray-400); margin-top: 0.2rem;
+                        text-transform: uppercase; letter-spacing: 0.05em; }
+
+  /* ERROR */
+  .error-box { background: var(--red-light); border: 1px solid #fca5a5;
+               border-radius: var(--radius); padding: 1rem 1.25rem;
+               color: var(--red); font-size: 0.875rem; margin-bottom: 1rem; display: none; }
+
+  /* SPINNER */
+  .spinner { display: none; text-align: center; padding: 2rem; }
+  .spinner-ring {
+    width: 40px; height: 40px; border: 3px solid var(--gray-200);
+    border-top-color: var(--blue); border-radius: 50%;
+    animation: spin 0.7s linear infinite; margin: 0 auto 0.75rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* FIELD MAP */
+  .field-map { background: white; border: 1px solid var(--gray-200); border-radius: var(--radius);
+               padding: 1.5rem; margin-bottom: 1.5rem; box-shadow: var(--shadow); }
+  .field-map h3 { font-size: 0.875rem; font-weight: 700; margin-bottom: 1rem; }
+  .field-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; }
+  .field-row { display: flex; flex-direction: column; gap: 0.25rem; }
+  .field-row label { font-size: 0.72rem; font-weight: 600; color: var(--gray-600); text-transform: uppercase; }
+  .field-row select, .field-row input {
+    padding: 0.4rem 0.6rem; border: 1px solid var(--gray-200); border-radius: 6px;
+    font-size: 0.82rem; color: var(--gray-700); background: white;
+  }
+  .field-row select:focus, .field-row input:focus {
+    outline: none; border-color: var(--blue); box-shadow: 0 0 0 2px rgba(29,78,216,.1);
+  }
+
+  .actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+
+  footer { text-align: center; padding: 2rem; font-size: 0.72rem;
+           color: var(--gray-400); margin-top: 2rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html">⚡ SB9 ADU Platform</a>
+  <span>CSV Property Import</span>
+</nav>
+
+<div class="page">
+  <h1>Import Properties</h1>
+  <p class="subtitle">Upload a CSV of properties to run batch ZIP scoring, SB9 feasibility, and underwriting analysis.</p>
+
+  <!-- STEPS -->
+  <div class="steps">
+    <div class="step active" id="step1"><div class="step-num">1</div> Upload CSV</div>
+    <div class="step-line"></div>
+    <div class="step" id="step2"><div class="step-num">2</div> Map Fields</div>
+    <div class="step-line"></div>
+    <div class="step" id="step3"><div class="step-num">3</div> Run Analysis</div>
+    <div class="step-line"></div>
+    <div class="step" id="step4"><div class="step-num">4</div> Export Results</div>
+  </div>
+
+  <!-- TEMPLATE DOWNLOAD -->
+  <div class="template-bar">
+    <p><strong>New here?</strong> Download the template CSV to see the expected column format.</p>
+    <button class="btn btn-outline btn-sm" onclick="downloadTemplate()">⬇ Download Template CSV</button>
+  </div>
+
+  <!-- DROP ZONE -->
+  <div class="drop-zone" id="dropZone">
+    <input type="file" id="fileInput" accept=".csv" />
+    <div class="drop-icon">📂</div>
+    <h3>Drop your CSV here</h3>
+    <p>or click to browse — accepts .csv files</p>
+    <div class="btn-upload">Choose File</div>
+  </div>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- FIELD MAPPING -->
+  <div id="preview-section">
+    <br>
+    <div class="field-map">
+      <h3>Map CSV Columns → Analysis Fields</h3>
+      <div class="field-grid" id="fieldGrid"></div>
+      <br>
+      <button class="btn btn-primary" onclick="runAnalysis()">▶ Run Analysis on All Rows</button>
+    </div>
+
+    <div class="section-header">
+      <h2>CSV Preview <span class="pill pill-blue" id="previewCount"></span></h2>
+    </div>
+    <div class="table-wrap">
+      <table id="previewTable"></table>
+    </div>
+  </div>
+
+  <!-- SPINNER -->
+  <div class="spinner" id="spinner">
+    <div class="spinner-ring"></div>
+    <p style="font-size:0.875rem;color:var(--gray-600)">Running analysis on all properties…</p>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results-section">
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <div class="section-header">
+      <h2>Analysis Results</h2>
+      <div class="actions">
+        <button class="btn btn-outline btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+        <button class="btn btn-green btn-sm" onclick="exportJSON()">⬇ Export JSON</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table id="resultsTable"></table>
+    </div>
+  </div>
+</div>
+
+<footer>CLAUDE-CODE-SB9 &nbsp;·&nbsp; For informational purposes only. Consult licensed professionals.</footer>
+
+<script>
+// ── CSV TEMPLATE ──────────────────────────────────────────────
+const TEMPLATE_HEADERS = [
+  'address','purchase_price','median_price','median_lot_size','lot_size_sqft',
+  'large_lot_pct','adu_permits','sb9_friendliness','corner_lot_density',
+  'utility_feasibility','lifestyle_demand','days_on_market','political_climate',
+  'closing_costs','utility_separation_cost','survey_cost','permit_fees',
+  'adu_upgrade_cost','garage_addition_cost','landscaping_cost',
+  'contingency_pct','resale_a','resale_b','agent_commission_pct',
+  'hold_months','zoning','historic_district','fire_hazard_zone',
+  'flood_zone','frontage_ft','slope_pct','existing_tenant','existing_units'
+];
+
+const SAMPLE_ROW = [
+  '123 Main St Santa Clara CA 95050','1400000','1500000','8500','9000',
+  '65','high','10','40','9','10','21','9',
+  '20000','30000','15000','10000','50000','40000','15000',
+  '0.15','1450000','1450000','0.05','12','R1','false','false',
+  'false','60','3','false','1'
+];
+
+function downloadTemplate() {
+  const rows = [TEMPLATE_HEADERS.join(','), SAMPLE_ROW.join(',')];
+  const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'sb9_import_template.csv';
+  a.click();
+}
+
+// ── FIELD MAPPING CONFIG ──────────────────────────────────────
+const REQUIRED_FIELDS = [
+  { key: 'address',                label: 'Address',                  type: 'text' },
+  { key: 'purchase_price',         label: 'Purchase Price ($)',        type: 'num' },
+  { key: 'resale_a',               label: 'Resale Parcel A ($)',       type: 'num' },
+  { key: 'resale_b',               label: 'Resale Parcel B ($)',       type: 'num' },
+  { key: 'lot_size_sqft',          label: 'Lot Size (sq ft)',          type: 'num' },
+  { key: 'median_price',           label: 'ZIP Median Price ($)',      type: 'num' },
+  { key: 'median_lot_size',        label: 'ZIP Median Lot (sq ft)',    type: 'num' },
+  { key: 'large_lot_pct',          label: 'Large Lot % (0-100)',       type: 'num' },
+  { key: 'adu_permits',            label: 'ADU Permits (low/med/high)',type: 'text' },
+  { key: 'sb9_friendliness',       label: 'SB9 Friendliness (1-10)',  type: 'num' },
+  { key: 'corner_lot_density',     label: 'Corner Lot % (0-100)',      type: 'num' },
+  { key: 'utility_feasibility',    label: 'Utility Feasibility (1-10)',type: 'num' },
+  { key: 'lifestyle_demand',       label: 'Lifestyle Demand (1-10)',   type: 'num' },
+  { key: 'days_on_market',         label: 'Days on Market',            type: 'num' },
+  { key: 'political_climate',      label: 'Political Climate (1-10)',  type: 'num' },
+  { key: 'zoning',                 label: 'Zoning (R1/R2…)',          type: 'text' },
+];
+
+// ── PARSE CSV ─────────────────────────────────────────────────
+let parsedHeaders = [];
+let parsedRows    = [];
+let fieldMap      = {};
+let analysisResults = [];
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  if (lines.length < 2) throw new Error('CSV must have a header row and at least one data row.');
+  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+  const rows = lines.slice(1).map(line => {
+    // Handle quoted fields
+    const cols = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (c === '"') { inQ = !inQ; continue; }
+      if (c === ',' && !inQ) { cols.push(cur.trim()); cur = ''; continue; }
+      cur += c;
+    }
+    cols.push(cur.trim());
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = cols[i] ?? '');
+    return obj;
+  }).filter(r => Object.values(r).some(v => v));
+  return { headers, rows };
+}
+
+// ── DRAG & DROP ───────────────────────────────────────────────
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) handleFile(file);
+});
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) handleFile(fileInput.files[0]); });
+
+function handleFile(file) {
+  if (!file.name.endsWith('.csv')) { showError('Please upload a .csv file.'); return; }
+  hideError();
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const { headers, rows } = parseCSV(e.target.result);
+      parsedHeaders = headers;
+      parsedRows    = rows;
+      buildFieldMap(headers);
+      renderPreview(headers, rows);
+      setStep(2);
+    } catch(err) { showError(err.message); }
+  };
+  reader.readAsText(file);
+}
+
+// ── FIELD MAPPING UI ──────────────────────────────────────────
+function buildFieldMap(csvHeaders) {
+  const grid = document.getElementById('fieldGrid');
+  grid.innerHTML = '';
+  fieldMap = {};
+
+  REQUIRED_FIELDS.forEach(f => {
+    // Auto-match: find CSV header that closely matches field key
+    const auto = csvHeaders.find(h =>
+      h.toLowerCase().replace(/[\s\-]/g,'_') === f.key ||
+      h.toLowerCase() === f.key.replace(/_/g,' ')
+    ) || '';
+    fieldMap[f.key] = auto;
+
+    const div = document.createElement('div');
+    div.className = 'field-row';
+    div.innerHTML = `
+      <label>${f.label}</label>
+      <select onchange="fieldMap['${f.key}']=this.value">
+        <option value="">— skip —</option>
+        ${csvHeaders.map(h => `<option value="${h}" ${h===auto?'selected':''}>${h}</option>`).join('')}
+      </select>`;
+    grid.appendChild(div);
+  });
+
+  document.getElementById('preview-section').style.display = 'block';
+  document.getElementById('results-section').style.display  = 'none';
+}
+
+// ── PREVIEW TABLE ─────────────────────────────────────────────
+function renderPreview(headers, rows) {
+  document.getElementById('previewCount').textContent = `${rows.length} rows`;
+  const tbl = document.getElementById('previewTable');
+  const shown = rows.slice(0, 10);
+  tbl.innerHTML = `
+    <thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead>
+    <tbody>${shown.map(r=>`<tr>${headers.map(h=>`<td>${r[h]??''}</td>`).join('')}</tr>`).join('')}</tbody>
+  `;
+}
+
+// ── SB9 ENGINE (JS port) ──────────────────────────────────────
+function normPrice(p, lo=800000, hi=2500000) { return 1 - (Math.max(lo,Math.min(hi,p))-lo)/(hi-lo); }
+function normLot(s, lo=5000, hi=12000)       { return (Math.max(lo,Math.min(hi,s))-lo)/(hi-lo); }
+function normPct(p)  { return Math.max(0,Math.min(1,p/100)); }
+function normADU(v)  { return ({low:0.2,medium:0.6,high:1.0}[v.toLowerCase()]??0.5); }
+function normScore(s,lo=1,hi=10) { return (s-lo)/(hi-lo); }
+function normDOM(d,lo=7,hi=90)   { return 1-(Math.max(lo,Math.min(hi,d))-lo)/(hi-lo); }
+
+const WEIGHTS = {
+  median_price:0.15, median_lot_size:0.15, large_lot_pct:0.10,
+  adu_permits:0.10,  sb9_friendliness:0.15, corner_lot_density:0.05,
+  utility_feasibility:0.10, lifestyle_demand:0.10,
+  days_on_market:0.05, political_climate:0.05
+};
+
+function scoreZip(p) {
+  const comps = {
+    median_price:        normPrice(p.median_price),
+    median_lot_size:     normLot(p.median_lot_size),
+    large_lot_pct:       normPct(p.large_lot_pct),
+    adu_permits:         normADU(p.adu_permits),
+    sb9_friendliness:    normScore(p.sb9_friendliness),
+    corner_lot_density:  normPct(p.corner_lot_density),
+    utility_feasibility: normScore(p.utility_feasibility),
+    lifestyle_demand:    normScore(p.lifestyle_demand),
+    days_on_market:      normDOM(p.days_on_market),
+    political_climate:   normScore(p.political_climate),
+  };
+  const raw = Object.keys(WEIGHTS).reduce((s,k)=>s+comps[k]*WEIGHTS[k], 0);
+  const score = +(raw*10).toFixed(2);
+  const grade = score>=8.5?'A+':score>=7.5?'A':score>=6.5?'B+':score>=5.5?'B':score>=4.5?'C':'D';
+  return { score, grade };
+}
+
+function checkFeasibility(p) {
+  const ok = !!(
+    p.lot_size_sqft >= 2400 &&
+    ['R1','SF','SFR','RS'].includes((p.zoning||'').toUpperCase()) &&
+    !p.historic_district && !p.fire_hazard_zone && !p.flood_zone &&
+    (p.frontage_ft||50) >= 40 &&
+    (p.slope_pct||5) <= 25 &&
+    !p.existing_tenant
+  );
+  return ok;
+}
+
+function underwrite(p) {
+  const cc  = p.closing_costs  || p.purchase_price * 0.015;
+  const hard = (p.utility_separation_cost||30000)+(p.survey_cost||15000)+
+               (p.permit_fees||10000)+(p.adu_upgrade_cost||50000)+
+               (p.garage_addition_cost||40000)+(p.landscaping_cost||15000);
+  const contingency = hard * (p.contingency_pct||0.15);
+  const carry = p.purchase_price * 0.07 * ((p.hold_months||12)/12);
+  const gross = p.resale_a + p.resale_b;
+  const comm  = gross * (p.agent_commission_pct||0.05);
+  const basis = p.purchase_price + cc + hard + contingency + carry + comm;
+  const profit = gross - basis;
+  const roi   = (profit/basis)*100;
+  const irr   = ((gross/basis)**(12/(p.hold_months||12))-1)*100;
+  return { basis:+basis.toFixed(0), gross:+gross.toFixed(0),
+           profit:+profit.toFixed(0), roi:+roi.toFixed(1), irr:+irr.toFixed(1) };
+}
+
+function doors(p) {
+  return (p.existing_units||1) + 1 + (p.existing_units===1?1:0) + (p.lot_size_sqft>=4800?1:0);
+}
+
+// ── RUN ANALYSIS ──────────────────────────────────────────────
+function getVal(row, key) {
+  const col = fieldMap[key];
+  return col ? row[col] : undefined;
+}
+function num(v) { return parseFloat((v||'').toString().replace(/[$,%]/g,''))||0; }
+function bool(v) { return ['true','yes','1','y'].includes((v||'').toLowerCase()); }
+
+function runAnalysis() {
+  if (!parsedRows.length) { showError('No data loaded.'); return; }
+  document.getElementById('spinner').style.display = 'block';
+  document.getElementById('results-section').style.display = 'none';
+
+  setTimeout(() => {
+    analysisResults = parsedRows.map((row, i) => {
+      const p = {
+        address:               getVal(row,'address') || `Row ${i+1}`,
+        purchase_price:        num(getVal(row,'purchase_price')),
+        median_price:          num(getVal(row,'median_price'))   || 1500000,
+        median_lot_size:       num(getVal(row,'median_lot_size'))|| 8000,
+        lot_size_sqft:         num(getVal(row,'lot_size_sqft'))  || 8000,
+        large_lot_pct:         num(getVal(row,'large_lot_pct'))  || 50,
+        adu_permits:           getVal(row,'adu_permits')         || 'medium',
+        sb9_friendliness:      num(getVal(row,'sb9_friendliness'))|| 7,
+        corner_lot_density:    num(getVal(row,'corner_lot_density'))|| 30,
+        utility_feasibility:   num(getVal(row,'utility_feasibility'))|| 7,
+        lifestyle_demand:      num(getVal(row,'lifestyle_demand'))|| 7,
+        days_on_market:        num(getVal(row,'days_on_market'))  || 30,
+        political_climate:     num(getVal(row,'political_climate'))|| 7,
+        zoning:                getVal(row,'zoning')              || 'R1',
+        historic_district:     bool(getVal(row,'historic_district')),
+        fire_hazard_zone:      bool(getVal(row,'fire_hazard_zone')),
+        flood_zone:            bool(getVal(row,'flood_zone')),
+        frontage_ft:           num(getVal(row,'frontage_ft'))    || 50,
+        slope_pct:             num(getVal(row,'slope_pct'))      || 5,
+        existing_tenant:       bool(getVal(row,'existing_tenant')),
+        existing_units:        num(getVal(row,'existing_units'))  || 1,
+        closing_costs:         num(getVal(row,'closing_costs')),
+        utility_separation_cost: num(getVal(row,'utility_separation_cost')),
+        survey_cost:           num(getVal(row,'survey_cost')),
+        permit_fees:           num(getVal(row,'permit_fees')),
+        adu_upgrade_cost:      num(getVal(row,'adu_upgrade_cost')),
+        garage_addition_cost:  num(getVal(row,'garage_addition_cost')),
+        landscaping_cost:      num(getVal(row,'landscaping_cost')),
+        contingency_pct:       num(getVal(row,'contingency_pct')) || 0.15,
+        resale_a:              num(getVal(row,'resale_a')),
+        resale_b:              num(getVal(row,'resale_b')),
+        agent_commission_pct:  num(getVal(row,'agent_commission_pct')) || 0.05,
+        hold_months:           num(getVal(row,'hold_months')) || 12,
+      };
+
+      const zip   = scoreZip(p);
+      const elig  = checkFeasibility(p);
+      const uw    = underwrite(p);
+      const d     = doors(p);
+      const go    = zip.score >= 7.0 && elig && uw.roi >= 50;
+
+      return { ...p, zip_score: zip.score, zip_grade: zip.grade,
+               sb9_eligible: elig, ...uw, total_doors: d, go_decision: go };
+    });
+
+    document.getElementById('spinner').style.display = 'none';
+    renderResults(analysisResults);
+    setStep(4);
+  }, 80);
+}
+
+// ── RENDER RESULTS ────────────────────────────────────────────
+function renderResults(results) {
+  const goCount   = results.filter(r=>r.go_decision).length;
+  const avgROI    = (results.reduce((s,r)=>s+r.roi,0)/results.length).toFixed(1);
+  const totalProfit = results.reduce((s,r)=>s+r.profit,0);
+  const avgScore  = (results.reduce((s,r)=>s+r.zip_score,0)/results.length).toFixed(2);
+
+  document.getElementById('summaryGrid').innerHTML = `
+    <div class="summary-card"><div class="num">${results.length}</div><div class="lbl">Properties Analyzed</div></div>
+    <div class="summary-card"><div class="num" style="color:var(--green)">${goCount}</div><div class="lbl">GO Decisions</div></div>
+    <div class="summary-card"><div class="num" style="color:var(--red)">${results.length-goCount}</div><div class="lbl">NO-GO Decisions</div></div>
+    <div class="summary-card"><div class="num">${avgScore}</div><div class="lbl">Avg ZIP Score</div></div>
+    <div class="summary-card"><div class="num">${avgROI}%</div><div class="lbl">Avg ROI</div></div>
+    <div class="summary-card"><div class="num">$${(totalProfit/1e6).toFixed(2)}M</div><div class="lbl">Total Profit Pool</div></div>
+  `;
+
+  const cols = [
+    { h:'Decision',     fn: r => `<span class="${r.go_decision?'badge-go':'badge-nogo'}">${r.go_decision?'GO':'NO-GO'}</span>` },
+    { h:'Address',      fn: r => r.address },
+    { h:'ZIP Score',    fn: r => {
+        const c = r.zip_score>=8?'var(--green)':r.zip_score>=6.5?'var(--blue)':'var(--red)';
+        return `<span class="score-chip" style="background:${c}20;color:${c}">${r.zip_score} ${r.zip_grade}</span>`;
+    }},
+    { h:'SB9 Eligible', fn: r => `<span class="${r.sb9_eligible?'badge-elig':'badge-inelig'}">${r.sb9_eligible?'Yes':'No'}</span>` },
+    { h:'Net Profit',   fn: r => `$${r.profit.toLocaleString()}` },
+    { h:'ROI',          fn: r => `${r.roi}%` },
+    { h:'IRR',          fn: r => `${r.irr}%` },
+    { h:'Total Basis',  fn: r => `$${r.basis.toLocaleString()}` },
+    { h:'Gross Sale',   fn: r => `$${r.gross.toLocaleString()}` },
+    { h:'Doors',        fn: r => r.total_doors },
+  ];
+
+  const tbl = document.getElementById('resultsTable');
+  tbl.innerHTML = `
+    <thead><tr>${cols.map(c=>`<th>${c.h}</th>`).join('')}</tr></thead>
+    <tbody>${results.map(r=>`<tr>${cols.map(c=>`<td>${c.fn(r)}</td>`).join('')}</tr>`).join('')}</tbody>
+  `;
+
+  document.getElementById('results-section').style.display = 'block';
+  document.getElementById('results-section').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ── EXPORT ────────────────────────────────────────────────────
+function exportCSV() {
+  if (!analysisResults.length) return;
+  const cols = ['address','purchase_price','zip_score','zip_grade','sb9_eligible',
+                'profit','roi','irr','basis','gross','total_doors','go_decision'];
+  const header = cols.join(',');
+  const rows = analysisResults.map(r=>cols.map(k=>JSON.stringify(r[k]??'')).join(','));
+  download([header,...rows].join('\n'), 'sb9_analysis_results.csv', 'text/csv');
+}
+
+function exportJSON() {
+  if (!analysisResults.length) return;
+  download(JSON.stringify(analysisResults, null, 2), 'sb9_analysis_results.json', 'application/json');
+}
+
+function download(content, filename, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content],{type:mime}));
+  a.download = filename; a.click();
+}
+
+// ── HELPERS ───────────────────────────────────────────────────
+function showError(msg) {
+  const box = document.getElementById('errorBox');
+  box.textContent = '⚠ ' + msg;
+  box.style.display = 'block';
+}
+function hideError() { document.getElementById('errorBox').style.display = 'none'; }
+
+function setStep(n) {
+  [1,2,3,4].forEach(i => {
+    const el = document.getElementById('step'+i);
+    el.className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
+  });
+}
+</script>
+</body>
+</html>
